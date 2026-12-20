@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { INITIAL_ANNOUNCEMENTS } from '../data/announcements';
 import type { SessionUser } from '../types/auth';
 import { AnnouncementsList } from './AnnouncementsList';
+import { LostFoundView } from './LostFoundView';
 
 interface HomeDashboardProps {
   user: SessionUser;
@@ -11,50 +12,50 @@ interface HomeDashboardProps {
 const MODULES = [
   {
     id: 'A1–A3',
-    key: 'announcements',
+    key: 'announcements' as const,
     title: 'Announcements',
     description: 'View official campus notices and admin updates.',
-    interactive: true,
+    cta: 'Open Announcements',
   },
   {
     id: 'E1–E3',
-    key: 'events',
+    key: 'events' as const,
     title: 'Events & Programmes',
     description: 'Browse upcoming campus events, dates, venues, and organisers.',
-    interactive: false,
+    cta: null,
   },
   {
     id: 'L1–L3',
-    key: 'lost-found',
+    key: 'lost-found' as const,
     title: 'Lost and Found',
     description: 'Report lost or found items and track recovery status.',
-    interactive: false,
+    cta: 'Open Lost & Found',
   },
   {
     id: 'M1–M3',
-    key: 'marketplace',
+    key: 'marketplace' as const,
     title: 'Student Marketplace',
     description: 'Buy and sell campus items with photos and GHS pricing.',
-    interactive: false,
+    cta: null,
   },
   {
     id: 'S1–S3',
-    key: 'study-groups',
+    key: 'study-groups' as const,
     title: 'Study Groups',
     description: 'Create or join study groups by course or topic.',
-    interactive: false,
+    cta: null,
   },
   {
     id: 'D1–D3',
-    key: 'services',
+    key: 'services' as const,
     title: 'Service Directory',
     description: 'Find campus service locations, opening hours, and contacts.',
-    interactive: false,
+    cta: null,
   },
 ];
 
 export function HomeDashboard({ user, onSignOut }: HomeDashboardProps) {
-  const [activeView, setActiveView] = useState<'home' | 'announcements'>('home');
+  const [activeView, setActiveView] = useState<'home' | 'announcements' | 'lost-found'>('home');
 
   return (
     <div className="dashboard-shell">
@@ -80,6 +81,11 @@ export function HomeDashboard({ user, onSignOut }: HomeDashboardProps) {
             announcements={INITIAL_ANNOUNCEMENTS}
             onBack={() => setActiveView('home')}
           />
+        ) : activeView === 'lost-found' ? (
+          <LostFoundView
+            postedBy={`${user.fullName} (${user.indexNumber})`}
+            onBack={() => setActiveView('home')}
+          />
         ) : (
           <>
             <section className="welcome-banner">
@@ -95,13 +101,15 @@ export function HomeDashboard({ user, onSignOut }: HomeDashboardProps) {
                   <span className="module-tag">{mod.id}</span>
                   <h2>{mod.title}</h2>
                   <p>{mod.description}</p>
-                  {mod.interactive && (
+                  {mod.cta && (
                     <button
                       type="button"
                       className="module-open-btn"
-                      onClick={() => setActiveView('announcements')}
+                      onClick={() =>
+                        setActiveView(mod.key === 'lost-found' ? 'lost-found' : 'announcements')
+                      }
                     >
-                      Open Announcements
+                      {mod.cta}
                     </button>
                   )}
                 </article>
